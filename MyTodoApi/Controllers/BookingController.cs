@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using MyTodoApi.DTO;
 using MyTodoApi.Models;
 using MyTodoApi.Repositories;
+using MyTodoApi.Services;
 
 namespace MyTodoApi.Controllers;
 
@@ -17,19 +18,22 @@ public class BookingController : ControllerBase
     private readonly IResidentRepository _residentRepository;
     private readonly IValidator<BookingDTO> _validator;
     private readonly IMapper _mapper;
+    private readonly IBookingPricingService _pricingService;
 
     public BookingController(
         IBookingRepository bookingRepository,
         IWorkspaceRepository workspaceRepository,
         IResidentRepository residentRepository,
         IValidator<BookingDTO> validator,
-        IMapper mapper)
+        IMapper mapper,
+        IBookingPricingService pricingService)
     {
         _bookingRepository = bookingRepository;
         _workspaceRepository = workspaceRepository;
         _residentRepository = residentRepository;
         _validator = validator;
         _mapper = mapper;
+        _pricingService = pricingService;
     }
 
     [HttpGet]
@@ -49,6 +53,19 @@ public class BookingController : ControllerBase
             ? Ok(booking) 
             : NotFound(new { Message = $"Бронювання з ID {id} не знайдено." });
     }
+    [HttpPost("with-plan")]
+public async Task<IActionResult> CreateWithPlan([FromBody] Booking newBooking, [FromQuery] string planType = "hourly")
+{
+    try
+    {
+        var result = await _pricingService.CreateBookingWithPlanAsync(newBooking, planType);
+        return Ok(result);
+    }
+    catch (ArgumentException ex)
+    {
+        return BadRequest(new { message = ex.Message });
+    }
+}
 
     [HttpPost]
     [EndpointSummary("Додати нове бронювання")]

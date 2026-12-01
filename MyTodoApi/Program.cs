@@ -28,7 +28,7 @@ builder.Services.AddScoped<IMongoDatabase>(sp =>
     var dbName = builder.Configuration["DatabaseName"] ?? "CoworkingDb";
     return client.GetDatabase(dbName);
 });
-
+builder.Services.AddScoped<IBookingPricingService, BookingPricingService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
 builder.Services.AddScoped<IResidentRepository, ResidentRepository>();
